@@ -1443,7 +1443,15 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'command-center-2027';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyDUF7sCZAXRCqrkCuh2yVc-zXXV6zf6b9w",
+            authDomain: "command-center-afcde.firebaseapp.com",
+            projectId: "command-center-afcde",
+            storageBucket: "command-center-afcde.firebasestorage.app",
+            messagingSenderId: "1034073224398",
+            appId: "1:1034073224398:web:ed55e9736fee843eee4c9f",
+            measurementId: "G-MPSP1PWZ39"
+        };
 
         let auth = null;
         let db = null;
