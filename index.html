@@ -1,13 +1,197 @@
-<!-- ... existing code ... -->
-                <!-- Two Column Quick Actions -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-<!-- ... existing code ... -->
-                        <div id="dashGymList" class="space-y-2.5"></div>
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(6, 182, 212, 0.12), transparent 35%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+        .donut-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tab-active {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs shadow-lg shadow-emerald-500/20 transition-all"></div>
+
+    <!-- Login / Register Gate (blocks app when not logged in) -->
+    <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+        <div class="glass-card rounded-2xl p-6 sm:p-8 w-full max-w-md border border-slate-700 shadow-2xl space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 2027 COMMAND CENTER
+                </div>
+                <h1 class="text-2xl font-display font-bold text-white">Mulai Tracker Kamu</h1>
+                <p class="text-xs text-slate-400">Daftar atau masuk agar semua progres tersimpan aman di akunmu sendiri.</p>
+            </div>
+
+            <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+                <button id="authTabLogin" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition">Masuk</button>
+                <button id="authTabRegister" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Daftar Akun</button>
+            </div>
+
+            <form id="authForm" class="space-y-3.5">
+                <div id="authNameWrap" class="hidden">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Nama / Username</label>
+                    <input id="authName" type="text" placeholder="Contoh: Raskie" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Email</label>
+                    <input id="authEmail" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+                    <input id="authPassword" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <p id="authError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2"></p>
+                <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-semibold text-sm hover:opacity-95 transition active:scale-95">
+                    Masuk ke Akun
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="appShell" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold mb-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span data-i18n="periodBadge">JANUARI – JUNI • 6 BULAN FOKUS</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
+                    <span id="greetingText">Hai, Pengguna</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1" data-i18n="subtitle">
+                    Atur target, ceklis kebiasaan harian, finansial, dan jadwal kustom sesuai rencanamu.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                    <span class="text-xs text-slate-400" data-i18n="activeDate">Tanggal:</span>
+                    <input id="activeDateInput" type="date" value="2027-01-01" class="bg-transparent text-xs sm:text-sm font-semibold text-emerald-300 focus:outline-none">
+                </div>
+                <button id="btnOpenSettings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span data-i18n="settings">Settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+            <button data-tab="dashboard" class="nav-tab tab-active px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium transition">Dashboard</button>
+            <button data-tab="calendar" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabCalendar">Kalender & Habit</button>
+            <button data-tab="todos" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabTodos">Ceklis & To-Do</button>
+            <button data-tab="gym" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabGym">Jadwal Gym PPL</button>
+            <button data-tab="finance" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabFinance">Finansial</button>
+            <button data-tab="evaluation" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabEval">Evaluasi</button>
+        </nav>
+
+        <!-- TAB: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+            <!-- Summary Donut Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="relative w-20 h-20 shrink-0">
+                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
+                            <circle id="dashFinRing" class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span id="dashFinPct" class="text-sm font-bold text-emerald-400">0%</span></div>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-slate-400">Target Finansial</p>
+                        <p id="dashFinVal" class="text-base font-display font-bold text-white truncate">Rp 0</p>
+                        <p id="dashFinTargetLbl" class="text-[11px] text-slate-400">dari Rp 60.000.000</p>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="relative w-20 h-20 shrink-0">
+                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
+                            <circle id="dashHabitRing" class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span id="dashHabitPct" class="text-sm font-bold text-amber-400">0%</span></div>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-slate-400">Habit Hari Ini</p>
+                        <p id="dashHabitVal" class="text-base font-display font-bold text-white">0 / 0</p>
+                        <p class="text-[11px] text-slate-400">terceklis hari aktif</p>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="relative w-20 h-20 shrink-0">
+                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
+                            <circle id="dashGymRing" class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="#06b6d4" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span id="dashGymPct" class="text-sm font-bold text-cyan-400">0%</span></div>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-slate-400">Gym Hari Ini</p>
+                        <p id="dashGymVal" class="text-base font-display font-bold text-white">0 / 0</p>
+                        <p id="dashGymLabel" class="text-[11px] text-slate-400 truncate">Menu hari aktif</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Custom Trackers / Fitur Kustom Pengguna -->
+            <!-- Quick Daily Checklists -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-display font-bold text-white">Ceklis Habit Cepat (Hari Aktif)</h3>
+                    <div id="dashHabitList" class="space-y-2"></div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-display font-bold text-white">Menu Gym Cepat (Hari Aktif)</h3>
+                    <div id="dashGymList" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Custom Trackers Section -->
             <div class="glass-card rounded-2xl p-5 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
                     <div>
@@ -21,8 +205,113 @@
                 <div id="customTrackersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
         </section>
-<!-- ... existing code ... -->
-    <!-- Custom Modal for Adding / Editing Custom Tracker -->
+
+        <!-- TAB: CALENDAR & LOCKED HABITS -->
+        <section id="tab-calendar" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="text-base font-display font-bold text-white">Kunci Kebiasaan Harian (Rentang Tanggal)</h3>
+                <form id="habitForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input id="habitTitle" type="text" required placeholder="Contoh: Skincare Malam" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <input id="habitStart" type="date" required value="2027-01-01" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input id="habitEnd" type="date" required value="2027-06-30" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">
+                        + Tambah & Kunci Habit
+                    </button>
+                </form>
+                <div id="lockedHabitsList" class="space-y-2 pt-2"></div>
+            </div>
+        </section>
+
+        <!-- TAB: TODOS -->
+        <section id="tab-todos" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="text-base font-display font-bold text-white">To-Do List</h3>
+                <form id="todoForm" class="flex flex-col sm:flex-row gap-3">
+                    <input id="todoTitle" type="text" required placeholder="Tambah tugas baru..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <select id="todoCategory" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        <option value="Bisnis">Bisnis</option>
+                        <option value="Belajar">Belajar</option>
+                        <option value="Kesehatan">Kesehatan</option>
+                        <option value="Pribadi">Pribadi</option>
+                    </select>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition shrink-0">+ Tambah</button>
+                </form>
+                <div id="todoList" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- TAB: GYM PPL -->
+        <section id="tab-gym" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-display font-bold text-white">Jadwal Gym Push-Pull-Legs</h3>
+                        <p id="gymDayTitle" class="text-xs text-cyan-400 font-medium"></p>
+                    </div>
+                    <button id="btnCompleteAllGym" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition">
+                        ✓ Selesai Semua Hari Ini
+                    </button>
+                </div>
+                <div id="gymExerciseList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- TAB: FINANCE (PEMASUKAN & PENGELUARAN) -->
+        <section id="tab-finance" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p class="text-[11px] font-semibold tracking-wider text-emerald-400 uppercase">Target 6 Bulan Pertama</p>
+                        <div class="flex items-center gap-3 mt-1">
+                            <h2 id="finTargetDisplay" class="text-2xl sm:text-3xl font-display font-bold text-white">Rp 60.000.000</h2>
+                            <button id="btnEditFinTarget" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition">Ubah Target</button>
+                        </div>
+                    </div>
+                    <div class="sm:text-right">
+                        <p class="text-xs text-slate-400">Saldo Bersih (Masuk − Keluar)</p>
+                        <p id="finNetDisplay" class="text-xl sm:text-2xl font-display font-bold text-emerald-400">Rp 0</p>
+                        <p id="finRemainDisplay" class="text-[11px] text-slate-400">Sisa: Rp 60.000.000</p>
+                    </div>
+                </div>
+                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="finProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="text-base font-display font-bold text-white">Catat Transaksi Baru</h3>
+                <form id="financeForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <select id="finType" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        <option value="in">+ Pemasukan</option>
+                        <option value="out">− Pengeluaran</option>
+                    </select>
+                    <input id="finTitle" type="text" required placeholder="Keterangan (mis: Gaji / Makan)" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <input id="finDate" type="date" required value="2027-01-01" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    <input id="finAmount" type="number" min="1" required placeholder="Nominal (Rp)" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-semibold text-xs transition">+ Simpan Transaksi</button>
+                </form>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-3">
+                <h3 class="text-base font-display font-bold text-white">Riwayat Pemasukan & Pengeluaran</h3>
+                <div id="financeList" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- TAB: EVALUATION -->
+        <section id="tab-evaluation" class="tab-panel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 class="text-base font-display font-bold text-white">Catatan Evaluasi</h3>
+                <form id="evalForm" class="space-y-3">
+                    <textarea id="evalText" rows="3" required placeholder="Apa yang berjalan baik hari/minggu ini? Apa yang perlu diperbaiki?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">+ Simpan Evaluasi</button>
+                </form>
+                <div id="evalList" class="space-y-2 pt-2"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Custom Tracker Modal -->
     <div id="customTrackerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
         <div class="glass-card rounded-2xl p-6 w-full max-w-md border border-slate-700 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -68,60 +357,244 @@
         </div>
     </div>
 
-    <!-- Custom Modal for Settings (Rename, Language, Export/Import, Logout) -->
-<!-- ... existing code ... -->
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-md border border-slate-700 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-display font-bold text-white">Settings</h3>
+                <button id="btnCloseSettings" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Ganti Nama / Username</label>
+                    <div class="flex gap-2">
+                        <input id="settingNameInput" type="text" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <button id="btnSaveName" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-xs">Simpan</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Bahasa / Language</label>
+                    <select id="settingLangSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="id">Bahasa Indonesia</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div class="pt-2 border-t border-slate-800 flex flex-col gap-2">
+                    <button id="btnExportJson" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">Export JSON (Backup)</button>
+                    <label class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 text-center cursor-pointer transition">
+                        Import JSON (Pulihkan)
+                        <input id="inputImportJson" type="file" accept=".json" class="hidden">
+                    </label>
+                    <button id="btnLogout" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-400 transition mt-2">
+                        Keluar (Logout)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDUF7sCZAXRCqrkCuh2yVc-zXXV6zf6b9w",
+            authDomain: "command-center-afcde.firebaseapp.com",
+            projectId: "command-center-afcde",
+            storageBucket: "command-center-afcde.firebasestorage.app",
+            messagingSenderId: "1034073224398",
+            appId: "1:1034073224398:web:ed55e9736fee843eee4c9f",
+            measurementId: "G-MPSP1PWZ39"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = '2027-command-center';
+        const CIRCUMFERENCE = 314.16;
+
+        const defaultGymSplit = {
+            1: { label: 'Push A (Chest, Shoulder, Tricep)', exercises: [ { id: 'g1_1', name: 'Bench Press', target: '4x8' }, { id: 'g1_2', name: 'Overhead Press', target: '3x10' }, { id: 'g1_3', name: 'Tricep Pushdown', target: '3x12' } ] },
+            2: { label: 'Pull A (Back, Bicep)', exercises: [ { id: 'g2_1', name: 'Lat Pulldown', target: '4x10' }, { id: 'g2_2', name: 'Seated Cable Row', target: '3x10' }, { id: 'g2_3', name: 'Barbell Curl', target: '3x12' } ] },
+            3: { label: 'Rest Day & Cardio Ringan', exercises: [ { id: 'g3_1', name: 'Jalan Kaki / Incline Walk', target: '30 mnt' }, { id: 'g3_2', name: 'Stretching & Mobility', target: '15 mnt' } ] },
+            4: { label: 'Legs A (Quad Focus)', exercises: [ { id: 'g4_1', name: 'Squat', target: '4x8' }, { id: 'g4_2', name: 'Leg Press', target: '3x12' }, { id: 'g4_3', name: 'Calf Raise', target: '4x15' } ] },
+            5: { label: 'Push B (Upper Focus)', exercises: [ { id: 'g5_1', name: 'Incline Dumbbell Press', target: '4x10' }, { id: 'g5_2', name: 'Lateral Raise', target: '4x15' }, { id: 'g5_3', name: 'Dips / Rope Pushdown', target: '3x12' } ] },
+            6: { label: 'Pull B & Core', exercises: [ { id: 'g6_1', name: 'Pull Up / Assisted', target: '3x8' }, { id: 'g6_2', name: 'Face Pull', target: '3x15' }, { id: 'g6_3', name: 'Plank', target: '3x60 dtk' } ] },
+            0: { label: 'Rest / Active Recovery', exercises: [ { id: 'g0_1', name: 'Jalan Santai / Recovery', target: '20 mnt' } ] }
+        };
+
         const defaultState = {
             username: 'Pengguna',
-            lang: 'id', // 'id' | 'en'
+            lang: 'id',
             financialTarget: 60000000,
-            // Custom user-defined trackers on Dashboard
             customTrackers: [
                 { id: 'ct_demo_1', title: 'Membaca Buku / Artikel', current: 0, target: 30, unit: 'hari', color: '#818cf8' }
             ],
-            // Locked date-range habits
             habits: [
                 { id: 'h_skin_am', title: 'Rutinitas Pagi (edit sesuai rencanamu)', start: '2027-01-01', end: '2027-06-30' },
                 { id: 'h_learn', title: 'Belajar & upgrade skill 1 jam', start: '2027-01-01', end: '2027-06-30' }
             ],
-            // habitLogs: { '2027-01-01': ['h_skin_am', 'h_learn'] }
             habitLogs: {},
-            // dayNotes: { '2027-01-01': 'Hari pertama 2027, fokus penuh!' }
-            dayNotes: {},
             gymSplit: structuredClone(defaultGymSplit),
-            // gymLogs: { '2027-01-01': ['ex_5_1', 'ex_5_2'] }
             gymLogs: {},
             todos: [],
             incomes: [],
             evaluations: []
         };
-<!-- ... existing code ... -->
-                return {
-                    username: p.username || 'Pengguna',
-                    lang: p.lang === 'en' ? 'en' : 'id',
-                    financialTarget: Number(p.financialTarget) || 60000000,
-                    customTrackers: Array.isArray(p.customTrackers) ? p.customTrackers : structuredClone(defaultState.customTrackers),
-                    habits: Array.isArray(p.habits) ? p.habits : structuredClone(defaultState.habits),
-<!-- ... existing code ... -->
-                return `
-                    <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border ${checked ? 'border-cyan-500/30' : 'border-slate-800'} cursor-pointer hover:border-slate-600 transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGymLog('${activeDate}','${ex.id}')" class="w-4 h-4 rounded accent-cyan-500 shrink-0">
-                            <span class="text-sm truncate ${checked ? 'line-through text-slate-400' : 'text-slate-100 font-medium'}">${escapeHtml(ex.name)}</span>
-                        </div>
-                        <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(ex.target || '')}</span>
-                    </label>
-                `;
+
+        let state = structuredClone(defaultState);
+        let currentUser = null;
+        let authMode = 'login';
+        let activeDate = document.getElementById('activeDateInput').value || '2027-01-01';
+
+        const escapeHtml = str => String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        const formatRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        function setRing(ringId, pctId, pct) {
+            const safe = Math.max(0, Math.min(100, Math.round(pct)));
+            const ring = document.getElementById(ringId);
+            const lbl = document.getElementById(pctId);
+            if (ring) ring.style.strokeDashoffset = CIRCUMFERENCE - (safe / 100) * CIRCUMFERENCE;
+            if (lbl) lbl.textContent = safe + '%';
+        }
+
+        function saveState() {
+            try { localStorage.setItem('cc2027_state', JSON.stringify(state)); } catch {}
+            renderAll();
+            if (currentUser) {
+                setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'data', 'tracker'), state, { merge: true }).catch(() => {});
+            }
+        }
+
+        function applyLanguage() {
+            const isEn = state.lang === 'en';
+            document.getElementById('greetingText').textContent = (isEn ? 'Hi, ' : 'Hai, ') + (state.username || (isEn ? 'User' : 'Pengguna'));
+        }
+
+        function renderAll() {
+            applyLanguage();
+            // Finance
+            const totalIn = (state.incomes || []).filter(x => x.type !== 'out').reduce((a, b) => a + Number(b.amount || 0), 0);
+            const totalOut = (state.incomes || []).filter(x => x.type === 'out').reduce((a, b) => a + Number(b.amount || 0), 0);
+            const net = totalIn - totalOut;
+            const target = Math.max(1, Number(state.financialTarget) || 60000000);
+            const finPct = Math.max(0, Math.min(100, (net / target) * 100));
+
+            setRing('dashFinRing', 'dashFinPct', finPct);
+            document.getElementById('dashFinVal').textContent = formatRp(net);
+            document.getElementById('dashFinTargetLbl').textContent = 'dari ' + formatRp(target);
+            document.getElementById('finTargetDisplay').textContent = formatRp(target);
+            document.getElementById('finNetDisplay').textContent = formatRp(net);
+            document.getElementById('finRemainDisplay').textContent = 'Sisa: ' + formatRp(Math.max(0, target - net));
+            document.getElementById('finProgressBar').style.width = Math.min(100, Math.max(0, finPct)) + '%';
+
+            // Habits on activeDate
+            const activeHabits = (state.habits || []).filter(h => (!h.start || activeDate >= h.start) && (!h.end || activeDate <= h.end));
+            const hLogs = state.habitLogs[activeDate] || [];
+            const hDone = activeHabits.filter(h => hLogs.includes(h.id)).length;
+            const hPct = activeHabits.length ? (hDone / activeHabits.length) * 100 : 0;
+            setRing('dashHabitRing', 'dashHabitPct', hPct);
+            document.getElementById('dashHabitVal').textContent = `${hDone} / ${activeHabits.length}`;
+
+            document.getElementById('dashHabitList').innerHTML = activeHabits.length
+                ? activeHabits.map(h => {
+                    const checked = hLogs.includes(h.id);
+                    return `<label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border ${checked ? 'border-emerald-500/30' : 'border-slate-800'} cursor-pointer">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleHabitLog('${activeDate}','${h.id}')" class="w-4 h-4 accent-emerald-500">
+                        <span class="text-sm ${checked ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(h.title)}</span>
+                    </label>`;
+                }).join('')
+                : `<p class="text-xs text-slate-400">Belum ada habit di tanggal ini.</p>`;
+
+            document.getElementById('lockedHabitsList').innerHTML = (state.habits || []).map(h => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                    <div>
+                        <p class="text-sm font-medium text-white">${escapeHtml(h.title)}</p>
+                        <p class="text-[11px] text-slate-400">${escapeHtml(h.start)} s/d ${escapeHtml(h.end)}</p>
+                    </div>
+                    <button onclick="window.deleteHabit('${h.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">Hapus</button>
+                </div>
+            `).join('');
+
+            // Gym on activeDate
+            const dow = new Date(activeDate + 'T00:00:00').getDay();
+            const gDay = (state.gymSplit && state.gymSplit[dow]) || defaultGymSplit[dow];
+            const gLogs = state.gymLogs[activeDate] || [];
+            const gDone = gDay.exercises.filter(ex => gLogs.includes(ex.id)).length;
+            const gPct = gDay.exercises.length ? (gDone / gDay.exercises.length) * 100 : 0;
+            setRing('dashGymRing', 'dashGymPct', gPct);
+            document.getElementById('dashGymVal').textContent = `${gDone} / ${gDay.exercises.length}`;
+            document.getElementById('dashGymLabel').textContent = gDay.label;
+            document.getElementById('gymDayTitle').textContent = gDay.label;
+
+            const gymHtml = gDay.exercises.map(ex => {
+                const checked = gLogs.includes(ex.id);
+                return `<label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border ${checked ? 'border-cyan-500/30' : 'border-slate-800'} cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleGymLog('${activeDate}','${ex.id}')" class="w-4 h-4 accent-cyan-500">
+                        <span class="text-sm truncate ${checked ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(ex.name)}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(ex.target || '')}</span>
+                </label>`;
             }).join('');
+            document.getElementById('dashGymList').innerHTML = gymHtml;
+            document.getElementById('gymExerciseList').innerHTML = gymHtml;
+
+            // Todos
+            document.getElementById('todoList').innerHTML = (state.todos || []).length
+                ? state.todos.map(t => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                        <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="window.toggleTodo('${t.id}')" class="w-4 h-4 accent-emerald-500">
+                            <span class="text-sm truncate ${t.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHtml(t.title)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 shrink-0">${escapeHtml(t.category)}</span>
+                        </label>
+                        <button onclick="window.deleteTodo('${t.id}')" class="text-xs text-rose-400 px-2">Hapus</button>
+                    </div>`).join('')
+                : `<p class="text-xs text-slate-400">Belum ada tugas.</p>`;
+
+            // Finance List
+            document.getElementById('financeList').innerHTML = (state.incomes || []).length
+                ? [...state.incomes].reverse().map(f => {
+                    const isOut = f.type === 'out';
+                    return `<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                        <div>
+                            <p class="text-sm font-medium text-white">${escapeHtml(f.title)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHtml(f.date)}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-bold ${isOut ? 'text-rose-400' : 'text-emerald-400'}">${isOut ? '-' : '+'}${formatRp(f.amount)}</span>
+                            <button onclick="window.deleteFinance('${f.id}')" class="text-xs text-slate-500 hover:text-rose-400">✕</button>
+                        </div>
+                    </div>`;
+                }).join('')
+                : `<p class="text-xs text-slate-400">Belum ada transaksi.</p>`;
+
+            // Evaluations
+            document.getElementById('evalList').innerHTML = (state.evaluations || []).length
+                ? [...state.evaluations].reverse().map(ev => `
+                    <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-between gap-3">
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">${escapeHtml(ev.date)}</p>
+                            <p class="text-sm text-slate-200 whitespace-pre-wrap">${escapeHtml(ev.text)}</p>
+                        </div>
+                        <button onclick="window.deleteEval('${ev.id}')" class="text-xs text-slate-500 hover:text-rose-400 self-start">✕</button>
+                    </div>`).join('')
+                : `<p class="text-xs text-slate-400">Belum ada catatan evaluasi.</p>`;
 
             renderCustomTrackers();
         }
 
-        // ==========================================
-        // 3B. CUSTOM USER TRACKERS (CRUD ON DASHBOARD)
-        // ==========================================
         function renderCustomTrackers() {
             const grid = document.getElementById('customTrackersGrid');
-            if (!grid) return;
             const list = Array.isArray(state.customTrackers) ? state.customTrackers : [];
             if (list.length === 0) {
                 grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-6 text-center">Belum ada fitur kustom. Klik <b>+ Tambah Fitur Tracker</b> untuk menambahkan target sesuai rencanamu.</p>`;
@@ -135,46 +608,158 @@
                 const color = ct.color || '#10b981';
                 return `
                     <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between gap-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="relative w-14 h-14 shrink-0">
-                                    <svg class="w-full h-full" viewBox="0 0 120 120">
-                                        <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
-                                        <circle class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRCUMFERENCE}" stroke-dashoffset="${offset}"/>
-                                    </svg>
-                                    <div class="absolute inset-0 flex items-center justify-center">
-                                        <span class="text-xs font-bold" style="color:${color}">${pct}%</span>
-                                    </div>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold text-white truncate">${escapeHtml(ct.title)}</p>
-                                    <p class="text-xs text-slate-400 mt-0.5">${current} / ${target} ${escapeHtml(ct.unit || '')}</p>
-                                </div>
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="relative w-14 h-14 shrink-0">
+                                <svg class="w-full h-full" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
+                                    <circle class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRCUMFERENCE}" stroke-dashoffset="${offset}"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center"><span class="text-xs font-bold" style="color:${color}">${pct}%</span></div>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-white truncate">${escapeHtml(ct.title)}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">${current} / ${target} ${escapeHtml(ct.unit || '')}</p>
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                             <div class="flex items-center gap-1.5">
-                                <button onclick="stepCustomTracker('${ct.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">-</button>
-                                <button onclick="stepCustomTracker('${ct.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition">+</button>
+                                <button onclick="window.stepCustomTracker('${ct.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">-</button>
+                                <button onclick="window.stepCustomTracker('${ct.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs">+</button>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button onclick="editCustomTracker('${ct.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 transition">Edit</button>
-                                <button onclick="deleteCustomTracker('${ct.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] font-semibold text-slate-400 hover:text-rose-400 transition">Hapus</button>
+                                <button onclick="window.editCustomTracker('${ct.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300">Edit</button>
+                                <button onclick="window.deleteCustomTracker('${ct.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] font-semibold text-slate-400 hover:text-rose-400">Hapus</button>
                             </div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
+        // Global handlers
+        window.toggleHabitLog = (date, id) => {
+            if (!state.habitLogs[date]) state.habitLogs[date] = [];
+            const idx = state.habitLogs[date].indexOf(id);
+            if (idx === -1) state.habitLogs[date].push(id); else state.habitLogs[date].splice(idx, 1);
+            saveState();
+        };
+        window.deleteHabit = id => { state.habits = state.habits.filter(h => h.id !== id); saveState(); };
+        window.toggleGymLog = (date, id) => {
+            if (!state.gymLogs[date]) state.gymLogs[date] = [];
+            const idx = state.gymLogs[date].indexOf(id);
+            if (idx === -1) state.gymLogs[date].push(id); else state.gymLogs[date].splice(idx, 1);
+            saveState();
+        };
+        window.toggleTodo = id => { const t = state.todos.find(x => x.id === id); if (t) t.done = !t.done; saveState(); };
+        window.deleteTodo = id => { state.todos = state.todos.filter(x => x.id !== id); saveState(); };
+        window.deleteFinance = id => { state.incomes = state.incomes.filter(x => x.id !== id); saveState(); };
+        window.deleteEval = id => { state.evaluations = state.evaluations.filter(x => x.id !== id); saveState(); };
+        window.stepCustomTracker = (id, delta) => {
+            const ct = (state.customTrackers || []).find(x => x.id === id);
+            if (!ct) return;
+            ct.current = Math.max(0, Math.min(ct.target, Number(ct.current || 0) + delta));
+            saveState();
+        };
+        window.editCustomTracker = id => {
+            const ct = (state.customTrackers || []).find(x => x.id === id);
+            if (!ct) return;
+            document.getElementById('customEditId').value = ct.id;
+            document.getElementById('customModalTitle').textContent = 'Edit Fitur Tracker';
+            document.getElementById('customTitle').value = ct.title;
+            document.getElementById('customTarget').value = ct.target;
+            document.getElementById('customUnit').value = ct.unit || '';
+            document.getElementById('customCurrent').value = ct.current || 0;
+            document.getElementById('customColor').value = ct.color || '#10b981';
+            document.getElementById('customTrackerModal').classList.remove('hidden');
+            document.getElementById('customTrackerModal').classList.add('flex');
+        };
+        window.deleteCustomTracker = id => {
+            state.customTrackers = (state.customTrackers || []).filter(x => x.id !== id);
+            showToast('Fitur tracker dihapus');
+            saveState();
+        };
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('tab-active'));
+                btn.classList.add('tab-active');
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+            });
+        });
+
+        document.getElementById('activeDateInput').addEventListener('change', e => {
+            activeDate = e.target.value || '2027-01-01';
+            renderAll();
+        });
+
+        // Forms
+        document.getElementById('habitForm').addEventListener('submit', e => {
+            e.preventDefault();
+            state.habits.push({
+                id: 'h_' + Date.now(),
+                title: document.getElementById('habitTitle').value.trim(),
+                start: document.getElementById('habitStart').value,
+                end: document.getElementById('habitEnd').value
+            });
+            e.target.reset();
+            showToast('Habit terkunci!');
+            saveState();
+        });
+        document.getElementById('todoForm').addEventListener('submit', e => {
+            e.preventDefault();
+            state.todos.push({
+                id: 'td_' + Date.now(),
+                title: document.getElementById('todoTitle').value.trim(),
+                category: document.getElementById('todoCategory').value,
+                done: false
+            });
+            e.target.reset();
+            showToast('To-Do ditambahkan!');
+            saveState();
+        });
+        document.getElementById('btnCompleteAllGym').addEventListener('click', () => {
+            const dow = new Date(activeDate + 'T00:00:00').getDay();
+            const gDay = (state.gymSplit && state.gymSplit[dow]) || defaultGymSplit[dow];
+            state.gymLogs[activeDate] = gDay.exercises.map(x => x.id);
+            showToast('Semua menu gym selesai!');
+            saveState();
+        });
+        document.getElementById('financeForm').addEventListener('submit', e => {
+            e.preventDefault();
+            state.incomes.push({
+                id: 'fin_' + Date.now(),
+                type: document.getElementById('finType').value,
+                title: document.getElementById('finTitle').value.trim(),
+                date: document.getElementById('finDate').value,
+                amount: Number(document.getElementById('finAmount').value) || 0
+            });
+            document.getElementById('finTitle').value = '';
+            document.getElementById('finAmount').value = '';
+            showToast('Transaksi disimpan!');
+            saveState();
+        });
+        document.getElementById('btnEditFinTarget').addEventListener('click', () => {
+            const next = prompt('Masukkan target finansial baru (Rp):', state.financialTarget);
+            if (next && !isNaN(Number(next)) && Number(next) > 0) {
+                state.financialTarget = Number(next);
+                saveState();
+            }
+        });
+        document.getElementById('evalForm').addEventListener('submit', e => {
+            e.preventDefault();
+            state.evaluations.push({ id: 'ev_' + Date.now(), date: activeDate, text: document.getElementById('evalText').value.trim() });
+            e.target.reset();
+            showToast('Evaluasi tersimpan!');
+            saveState();
+        });
+
+        // Custom Tracker Modal Events
         const customModal = document.getElementById('customTrackerModal');
         document.getElementById('btnOpenCustomModal').addEventListener('click', () => {
             document.getElementById('customEditId').value = '';
             document.getElementById('customModalTitle').textContent = 'Tambah Fitur Tracker';
             document.getElementById('customTrackerForm').reset();
-            document.getElementById('customTarget').value = 30;
-            document.getElementById('customCurrent').value = 0;
-            document.getElementById('customUnit').value = 'hari';
             customModal.classList.remove('hidden');
             customModal.classList.add('flex');
         });
@@ -194,48 +779,119 @@
                 current: Math.max(0, Number(document.getElementById('customCurrent').value) || 0),
                 color: document.getElementById('customColor').value || '#10b981'
             };
-            if (!item.title) return;
             if (id) {
                 const idx = state.customTrackers.findIndex(x => x.id === id);
                 if (idx !== -1) state.customTrackers[idx] = item;
-                showToast('Fitur tracker diperbarui!');
             } else {
                 state.customTrackers.push(item);
-                showToast('Fitur tracker baru ditambahkan!');
             }
             customModal.classList.add('hidden');
             customModal.classList.remove('flex');
+            showToast('Fitur tracker disimpan!');
             saveState();
         });
-        window.stepCustomTracker = (id, delta) => {
-            const ct = (state.customTrackers || []).find(x => x.id === id);
-            if (!ct) return;
-            ct.current = Math.max(0, Math.min(ct.target, Number(ct.current || 0) + delta));
+
+        // Settings Modal
+        const settingsModal = document.getElementById('settingsModal');
+        document.getElementById('btnOpenSettings').addEventListener('click', () => {
+            document.getElementById('settingNameInput').value = state.username || 'Pengguna';
+            document.getElementById('settingLangSelect').value = state.lang || 'id';
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
+        document.getElementById('btnCloseSettings').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+        document.getElementById('btnSaveName').addEventListener('click', () => {
+            const v = document.getElementById('settingNameInput').value.trim();
+            if (v) { state.username = v; saveState(); showToast('Nama diperbarui!'); }
+        });
+        document.getElementById('settingLangSelect').addEventListener('change', e => {
+            state.lang = e.target.value;
             saveState();
-        };
-        window.editCustomTracker = id => {
-            const ct = (state.customTrackers || []).find(x => x.id === id);
-            if (!ct) return;
-            document.getElementById('customEditId').value = ct.id;
-            document.getElementById('customModalTitle').textContent = 'Edit Fitur Tracker';
-            document.getElementById('customTitle').value = ct.title;
-            document.getElementById('customTarget').value = ct.target;
-            document.getElementById('customUnit').value = ct.unit || '';
-            document.getElementById('customCurrent').value = ct.current || 0;
-            document.getElementById('customColor').value = ct.color || '#10b981';
-            customModal.classList.remove('hidden');
-            customModal.classList.add('flex');
-        };
-        window.deleteCustomTracker = id => {
-            state.customTrackers = (state.customTrackers || []).filter(x => x.id !== id);
-            showToast('Fitur tracker dihapus');
-            saveState();
-        };
-<!-- ... existing code ... -->
-                        state = {
-                            username: data.username || state.username || 'Pengguna',
-                            lang: data.lang === 'en' ? 'en' : 'id',
-                            financialTarget: Number(data.financialTarget) || 60000000,
-                            customTrackers: Array.isArray(data.customTrackers) ? data.customTrackers : structuredClone(defaultState.customTrackers),
-                            habits: Array.isArray(data.habits) ? data.habits : structuredClone(defaultState.habits),
-<!-- ... existing code ... -->
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `2027-tracker-${state.username || 'backup'}.json`;
+            a.click();
+        });
+        document.getElementById('inputImportJson').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    state = { ...structuredClone(defaultState), ...parsed };
+                    saveState();
+                    showToast('Data berhasil di-import!');
+                } catch { showToast('File JSON tidak valid'); }
+            };
+            reader.readAsText(file);
+        });
+        document.getElementById('btnLogout').addEventListener('click', async () => {
+            await signOut(auth);
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
+
+        // Auth Logic
+        document.getElementById('authTabLogin').addEventListener('click', () => {
+            authMode = 'login';
+            document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition';
+            document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            document.getElementById('authNameWrap').classList.add('hidden');
+            document.getElementById('authSubmitBtn').textContent = 'Masuk ke Akun';
+        });
+        document.getElementById('authTabRegister').addEventListener('click', () => {
+            authMode = 'register';
+            document.getElementById('authTabRegister').className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition';
+            document.getElementById('authTabLogin').className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            document.getElementById('authNameWrap').classList.remove('hidden');
+            document.getElementById('authSubmitBtn').textContent = 'Daftar & Mulai';
+        });
+        document.getElementById('authForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const errEl = document.getElementById('authError');
+            errEl.classList.add('hidden');
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim();
+            try {
+                if (authMode === 'register') {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    state = structuredClone(defaultState);
+                    if (name) state.username = name;
+                    await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'data', 'tracker'), state);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Gagal masuk/daftar.';
+                errEl.classList.remove('hidden');
+            }
+        });
+
+        onAuthStateChanged(auth, async user => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('authGate').classList.add('hidden');
+                document.getElementById('appShell').classList.remove('hidden');
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'tracker'));
+                    if (snap.exists()) {
+                        state = { ...structuredClone(defaultState), ...snap.data() };
+                    }
+                } catch {}
+                renderAll();
+            } else {
+                document.getElementById('authGate').classList.remove('hidden');
+                document.getElementById('appShell').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
