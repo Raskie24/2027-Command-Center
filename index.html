@@ -120,20 +120,21 @@
         </header>
 
         <!-- Navigation Tabs -->
-        <nav class="flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <nav class="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
             <button data-tab="dashboard" class="nav-tab tab-active px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium transition">Dashboard</button>
             <button data-tab="calendar" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabCalendar">Kalender & Habit</button>
             <button data-tab="todos" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabTodos">Ceklis & To-Do</button>
-            <button data-tab="gym" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabGym">Jadwal Gym PPL</button>
-            <button data-tab="finance" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabFinance">Finansial</button>
+            <button id="navTabGym" data-tab="gym" class="nav-tab hidden px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabGym">Jadwal Gym PPL</button>
+            <button id="navTabFinance" data-tab="finance" class="nav-tab hidden px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabFinance">Finansial</button>
             <button data-tab="evaluation" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabEval">Evaluasi</button>
+            <button id="btnOpenModulesModal" title="Tambah / Atur Modul" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-base transition">+</button>
         </nav>
 
         <!-- TAB: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-6">
             <!-- Summary Donut Row -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                <div id="dashFinCard" class="hidden glass-card rounded-2xl p-5 flex items-center gap-4">
                     <div class="relative w-20 h-20 shrink-0">
                         <svg class="w-full h-full" viewBox="0 0 120 120">
                             <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
@@ -163,7 +164,7 @@
                     </div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                <div id="dashGymCard" class="hidden glass-card rounded-2xl p-5 flex items-center gap-4">
                     <div class="relative w-20 h-20 shrink-0">
                         <svg class="w-full h-full" viewBox="0 0 120 120">
                             <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
@@ -185,7 +186,7 @@
                     <h3 class="text-sm font-display font-bold text-white">Ceklis Habit Cepat (Hari Aktif)</h3>
                     <div id="dashHabitList" class="space-y-2"></div>
                 </div>
-                <div class="glass-card rounded-2xl p-5 space-y-3">
+                <div id="dashGymQuickCard" class="hidden glass-card rounded-2xl p-5 space-y-3">
                     <h3 class="text-sm font-display font-bold text-white">Menu Gym Cepat (Hari Aktif)</h3>
                     <div id="dashGymList" class="space-y-2"></div>
                 </div>
@@ -393,6 +394,72 @@
         </div>
     </div>
 
+    <!-- Modules Modal (triggered by + button in nav bar) -->
+    <div id="modulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl p-6 w-full max-w-lg border border-slate-700 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-display font-bold text-white">Pilih & Tambah Modul Dashboard</h3>
+                    <p class="text-xs text-slate-400">Aktifkan modul bawaan atau buat tracker kustom sesuai rencanamu.</p>
+                </div>
+                <button id="btnCloseModulesModal" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">✕</button>
+            </div>
+
+            <div class="space-y-2.5">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Modul Siap Pakai</p>
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                    <div>
+                        <p class="text-sm font-semibold text-white">Jadwal Gym PPL</p>
+                        <p class="text-[11px] text-slate-400">Menu latihan Push-Pull-Legs & ceklis harian</p>
+                    </div>
+                    <input id="toggleModuleGym" type="checkbox" class="w-4 h-4 accent-cyan-500">
+                </label>
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                    <div>
+                        <p class="text-sm font-semibold text-white">Finansial & Tabungan</p>
+                        <p class="text-[11px] text-slate-400">Catat uang masuk, uang keluar, dan target saldo</p>
+                    </div>
+                    <input id="toggleModuleFinance" type="checkbox" class="w-4 h-4 accent-emerald-500">
+                </label>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800 space-y-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">+ Buat Modul Kustom Sendiri</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Kategori</label>
+                        <select id="quickModCategory" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                            <option value="finance">Target Finansial / Tabungan</option>
+                            <option value="sport">Olahraga & Kebugaran</option>
+                            <option value="study">Belajar & Membaca</option>
+                            <option value="health">Kesehatan / Skincare</option>
+                            <option value="other">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Nama Modul / Target</label>
+                        <input id="quickModTitle" type="text" placeholder="Contoh: Dana Darurat" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Target Angka</label>
+                        <input id="quickModTarget" type="number" min="1" value="10000000" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Satuan</label>
+                        <input id="quickModUnit" type="text" value="Rp" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <button id="btnAddQuickModule" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">
+                    + Tambahkan ke Target & Fitur Kustom
+                </button>
+            </div>
+
+            <button id="btnSaveModules" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-semibold text-sm transition active:scale-95">
+                Simpan & Terapkan
+            </button>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -427,6 +494,7 @@
         const defaultState = {
             username: 'Pengguna',
             lang: 'id',
+            enabledModules: { gym: false, finance: false },
             financialTarget: 60000000,
             customTrackers: [
                 { id: 'ct_demo_1', title: 'Membaca Buku / Artikel', current: 0, target: 30, unit: 'hari', color: '#818cf8' }
@@ -479,8 +547,21 @@
             document.getElementById('greetingText').textContent = (isEn ? 'Hi, ' : 'Hai, ') + (state.username || (isEn ? 'User' : 'Pengguna'));
         }
 
+        function applyModules() {
+            const mods = state.enabledModules || { gym: false, finance: false };
+            const showGym = Boolean(mods.gym);
+            const showFin = Boolean(mods.finance);
+
+            document.getElementById('navTabGym').classList.toggle('hidden', !showGym);
+            document.getElementById('navTabFinance').classList.toggle('hidden', !showFin);
+            document.getElementById('dashGymCard').classList.toggle('hidden', !showGym);
+            document.getElementById('dashGymQuickCard').classList.toggle('hidden', !showGym);
+            document.getElementById('dashFinCard').classList.toggle('hidden', !showFin);
+        }
+
         function renderAll() {
             applyLanguage();
+            applyModules();
             // Finance
             const totalIn = (state.incomes || []).filter(x => x.type !== 'out').reduce((a, b) => a + Number(b.amount || 0), 0);
             const totalOut = (state.incomes || []).filter(x => x.type === 'out').reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -836,6 +917,64 @@
             await signOut(auth);
             settingsModal.classList.add('hidden');
             settingsModal.classList.remove('flex');
+        });
+
+        // Modules Modal Events (+ button in navbar)
+        const modulesModal = document.getElementById('modulesModal');
+        const categoryPresets = {
+            finance: { placeholder: 'Contoh: Dana Darurat / Beli Laptop', target: 10000000, unit: 'Rp', color: '#10b981' },
+            sport:   { placeholder: 'Contoh: Lari Pagi / Renang', target: 30, unit: 'sesi', color: '#06b6d4' },
+            study:   { placeholder: 'Contoh: Baca Buku / Kursus', target: 20, unit: 'bab', color: '#818cf8' },
+            health:  { placeholder: 'Contoh: Skincare / Minum Air 2L', target: 30, unit: 'hari', color: '#f59e0b' },
+            other:   { placeholder: 'Contoh: Proyek Sampingan', target: 10, unit: 'target', color: '#f43f5e' }
+        };
+
+        document.getElementById('quickModCategory').addEventListener('change', e => {
+            const p = categoryPresets[e.target.value] || categoryPresets.other;
+            document.getElementById('quickModTitle').placeholder = p.placeholder;
+            document.getElementById('quickModTarget').value = p.target;
+            document.getElementById('quickModUnit').value = p.unit;
+        });
+
+        document.getElementById('btnAddQuickModule').addEventListener('click', () => {
+            const cat = document.getElementById('quickModCategory').value;
+            const preset = categoryPresets[cat] || categoryPresets.other;
+            const title = document.getElementById('quickModTitle').value.trim();
+            if (!title) { showToast('Isi nama modul/target dulu'); return; }
+            if (!Array.isArray(state.customTrackers)) state.customTrackers = [];
+            state.customTrackers.push({
+                id: 'ct_' + Date.now(),
+                title,
+                target: Math.max(1, Number(document.getElementById('quickModTarget').value) || preset.target),
+                unit: document.getElementById('quickModUnit').value.trim() || preset.unit,
+                current: 0,
+                color: preset.color
+            });
+            document.getElementById('quickModTitle').value = '';
+            showToast('Modul kustom ditambahkan!');
+            saveState();
+        });
+
+        document.getElementById('btnOpenModulesModal').addEventListener('click', () => {
+            const mods = state.enabledModules || { gym: false, finance: false };
+            document.getElementById('toggleModuleGym').checked = Boolean(mods.gym);
+            document.getElementById('toggleModuleFinance').checked = Boolean(mods.finance);
+            modulesModal.classList.remove('hidden');
+            modulesModal.classList.add('flex');
+        });
+        document.getElementById('btnCloseModulesModal').addEventListener('click', () => {
+            modulesModal.classList.add('hidden');
+            modulesModal.classList.remove('flex');
+        });
+        document.getElementById('btnSaveModules').addEventListener('click', () => {
+            state.enabledModules = {
+                gym: document.getElementById('toggleModuleGym').checked,
+                finance: document.getElementById('toggleModuleFinance').checked
+            };
+            modulesModal.classList.add('hidden');
+            modulesModal.classList.remove('flex');
+            showToast('Modul dashboard diperbarui!');
+            saveState();
         });
 
         // Auth Logic
