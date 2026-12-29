@@ -127,6 +127,7 @@
             <button id="navTabGym" data-tab="gym" class="nav-tab hidden px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabGym">Jadwal Gym PPL</button>
             <button id="navTabFinance" data-tab="finance" class="nav-tab hidden px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabFinance">Finansial</button>
             <button data-tab="evaluation" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition" data-i18n="tabEval">Evaluasi</button>
+            <div id="customNavTabs" class="flex flex-wrap items-center gap-2"></div>
             <button id="btnOpenModulesModal" title="Tambah / Atur Modul" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-base transition">+</button>
         </nav>
 
@@ -310,6 +311,9 @@
                 <div id="evalList" class="space-y-2 pt-2"></div>
             </div>
         </section>
+
+        <!-- Dynamic Tab Panels for Custom Modules added from + Nav Button -->
+        <div id="customTabPanels"></div>
     </div>
 
     <!-- Custom Tracker Modal -->
@@ -672,13 +676,27 @@
                 : `<p class="text-xs text-slate-400">Belum ada catatan evaluasi.</p>`;
 
             renderCustomTrackers();
+            renderCustomNavTabs();
+        }
+
+        let activeTabId = 'dashboard';
+
+        function switchTab(tabId) {
+            activeTabId = tabId;
+            document.querySelectorAll('.nav-tab').forEach(b => {
+                b.classList.toggle('tab-active', b.dataset.tab === tabId);
+            });
+            document.querySelectorAll('.tab-panel').forEach(p => {
+                p.classList.toggle('hidden', p.id !== 'tab-' + tabId);
+            });
         }
 
         function renderCustomTrackers() {
             const grid = document.getElementById('customTrackersGrid');
+            if (!grid) return;
             const list = Array.isArray(state.customTrackers) ? state.customTrackers : [];
             if (list.length === 0) {
-                grid.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-6 text-center">Belum ada fitur kustom. Klik <b>+ Tambah Fitur Tracker</b> untuk menambahkan target sesuai rencanamu.</p>`;
+                grid.innerHTML = `<p class="text-xs text-slate-400 sm:col-span-2 lg:col-span-3">Belum ada fitur kustom. Klik <strong class="text-emerald-400">+ Tambah Fitur Tracker</strong> untuk menambahkan target sesuai rencanamu.</p>`;
                 return;
             }
             grid.innerHTML = list.map(ct => {
@@ -688,39 +706,218 @@
                 const offset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
                 const color = ct.color || '#10b981';
                 return `
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
+                    <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-4 flex flex-col gap-3">
+                        <div class="flex items-center gap-3">
                             <div class="relative w-14 h-14 shrink-0">
                                 <svg class="w-full h-full" viewBox="0 0 120 120">
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
                                     <circle class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRCUMFERENCE}" stroke-dashoffset="${offset}"/>
                                 </svg>
-                                <div class="absolute inset-0 flex items-center justify-center"><span class="text-xs font-bold" style="color:${color}">${pct}%</span></div>
+                                <div class="absolute inset-0 flex items-center justify-center"><span class="text-[11px] font-bold" style="color:${color}">${pct}%</span></div>
                             </div>
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-white truncate">${escapeHtml(ct.title)}</p>
-                                <p class="text-xs text-slate-400 mt-0.5">${current} / ${target} ${escapeHtml(ct.unit || '')}</p>
+                                <p class="text-xs text-slate-400">${current} / ${target} ${escapeHtml(ct.unit || '')}</p>
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                             <div class="flex items-center gap-1.5">
-                                <button onclick="window.stepCustomTracker('${ct.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">-</button>
-                                <button onclick="window.stepCustomTracker('${ct.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs">+</button>
+                                <button onclick="window.stepCustomTracker('${ct.id}', -1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">-</button>
+                                <button onclick="window.stepCustomTracker('${ct.id}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-xs font-bold text-emerald-300">+</button>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                <button onclick="window.editCustomTracker('${ct.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300">Edit</button>
-                                <button onclick="window.deleteCustomTracker('${ct.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] font-semibold text-slate-400 hover:text-rose-400">Hapus</button>
+                                <button onclick="window.editCustomTracker('${ct.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Edit</button>
+                                <button onclick="window.deleteCustomTracker('${ct.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-[11px] text-rose-400">Hapus</button>
                             </div>
                         </div>
-                    </div>`;
+                    </div>
+                `;
             }).join('');
         }
 
-        // Global handlers
-        window.toggleHabitLog = (date, id) => {
-            if (!state.habitLogs[date]) state.habitLogs[date] = [];
-            const idx = state.habitLogs[date].indexOf(id);
-            if (idx === -1) state.habitLogs[date].push(id); else state.habitLogs[date].splice(idx, 1);
+        function renderCustomNavTabs() {
+            const navWrap = document.getElementById('customNavTabs');
+            const panelWrap = document.getElementById('customTabPanels');
+            const navModules = Array.isArray(state.customModules) ? state.customModules : [];
+
+            navWrap.innerHTML = navModules.map(m => {
+                const isActive = activeTabId === m.id;
+                return `<button data-tab="${m.id}" onclick="window.switchTab('${m.id}')" class="nav-tab ${isActive ? 'tab-active' : 'text-slate-400 hover:text-white'} px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium transition">${escapeHtml(m.title)}</button>`;
+            }).join('');
+
+            panelWrap.innerHTML = navModules.map(m => {
+                const target = Math.max(1, Number(m.target) || 1);
+                const current = Math.max(0, Number(m.current) || 0);
+                const pct = Math.min(100, Math.round((current / target) * 100));
+                const offset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+                const color = m.color || '#10b981';
+                const isHidden = activeTabId !== m.id;
+                const items = Array.isArray(m.items) ? m.items : [];
+                const notes = Array.isArray(m.notes) ? m.notes : [];
+                return `
+                    <section id="tab-${m.id}" class="tab-panel ${isHidden ? 'hidden' : ''} space-y-6">
+                        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="relative w-20 h-20 shrink-0">
+                                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                                            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="12"/>
+                                            <circle class="donut-ring" cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRCUMFERENCE}" stroke-dashoffset="${offset}"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-sm font-bold" style="color:${color}">${pct}%</span></div>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-display font-bold text-white">${escapeHtml(m.title)}</h3>
+                                        <p class="text-sm text-slate-400 mt-0.5">${current} / ${target} ${escapeHtml(m.unit || '')}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 self-start sm:self-center">
+                                    <button onclick="window.toggleEditModuleForm('${m.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+                                        Edit Target
+                                    </button>
+                                    <button onclick="window.deleteCustomModule('${m.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-400 transition">
+                                        Hapus Tab
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Inline Edit Target Form (Hidden by default) -->
+                            <form id="editModForm-${m.id}" onsubmit="event.preventDefault(); window.saveEditCustomModule('${m.id}', this);" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800">
+                                <input name="title" type="text" required value="${escapeHtml(m.title)}" placeholder="Nama Tab" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <input name="target" type="number" min="1" required value="${target}" placeholder="Target" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <input name="unit" type="text" required value="${escapeHtml(m.unit || '')}" placeholder="Satuan" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">Simpan</button>
+                            </form>
+
+                            <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-800">
+                                <button onclick="window.stepCustomModule('${m.id}', -1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">- 1</button>
+                                <button onclick="window.stepCustomModule('${m.id}', 1)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">+ 1</button>
+                                <form onsubmit="event.preventDefault(); window.setCustomModuleProgress('${m.id}', this.val.value);" class="flex items-center gap-2 ml-auto">
+                                    <input name="val" type="number" min="0" value="${current}" class="w-28 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white">Update</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Checklist / Sub-targets & Notes inside Custom Tab -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Sub-target / Checklist -->
+                            <div class="glass-card rounded-2xl p-5 space-y-4">
+                                <div>
+                                    <h4 class="text-sm font-display font-bold text-white">Daftar Checklist / Sub-Target</h4>
+                                    <p class="text-[11px] text-slate-400">Tambahkan langkah-langkah atau rincian bebas untuk tab ini.</p>
+                                </div>
+                                <form onsubmit="event.preventDefault(); window.addCustomModuleItem('${m.id}', this.itemText.value); this.reset();" class="flex gap-2">
+                                    <input name="itemText" type="text" required placeholder="Tambah item baru..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs shrink-0">+ Tambah</button>
+                                </form>
+                                <div class="space-y-2">
+                                    ${items.length ? items.map(it => `
+                                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/70 border ${it.done ? 'border-emerald-500/30' : 'border-slate-800'}">
+                                            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                                                <input type="checkbox" ${it.done ? 'checked' : ''} onchange="window.toggleCustomModuleItem('${m.id}','${it.id}')" class="w-4 h-4 accent-emerald-500">
+                                                <span class="text-xs truncate ${it.done ? 'line-through text-slate-400' : 'text-slate-100'}">${escapeHtml(it.text)}</span>
+                                            </label>
+                                            <button onclick="window.deleteCustomModuleItem('${m.id}','${it.id}')" class="text-xs text-slate-500 hover:text-rose-400 px-1">✕</button>
+                                        </div>
+                                    `).join('') : `<p class="text-xs text-slate-500">Belum ada item checklist.</p>`}
+                                </div>
+                            </div>
+
+                            <!-- Catatan / Log Progres -->
+                            <div class="glass-card rounded-2xl p-5 space-y-4">
+                                <div>
+                                    <h4 class="text-sm font-display font-bold text-white">Catatan & Log Progres</h4>
+                                    <p class="text-[11px] text-slate-400">Simpan catatan harian, ide, atau evaluasi khusus untuk tab ini.</p>
+                                </div>
+                                <form onsubmit="event.preventDefault(); window.addCustomModuleNote('${m.id}', this.noteText.value); this.reset();" class="space-y-2">
+                                    <textarea name="noteText" rows="2" required placeholder="Tulis catatan atau progres hari ini..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-emerald-300 font-semibold text-xs transition">+ Simpan Catatan</button>
+                                </form>
+                                <div class="space-y-2 max-h-60 overflow-y-auto">
+                                    ${notes.length ? [...notes].reverse().map(nt => `
+                                        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <p class="text-[10px] text-slate-400 mb-0.5">${escapeHtml(nt.date)}</p>
+                                                <p class="text-xs text-slate-200 whitespace-pre-wrap">${escapeHtml(nt.text)}</p>
+                                            </div>
+                                            <button onclick="window.deleteCustomModuleNote('${m.id}','${nt.id}')" class="text-xs text-slate-500 hover:text-rose-400 self-start">✕</button>
+                                        </div>
+                                    `).join('') : `<p class="text-xs text-slate-500">Belum ada catatan.</p>`}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        window.switchTab = switchTab;
+        window.toggleEditModuleForm = id => {
+            const form = document.getElementById('editModForm-' + id);
+            if (form) form.classList.toggle('hidden');
+        };
+        window.saveEditCustomModule = (id, form) => {
+            const m = (state.customModules || []).find(x => x.id === id);
+            if (!m) return;
+            m.title = form.title.value.trim() || m.title;
+            m.target = Math.max(1, Number(form.target.value) || m.target);
+            m.unit = form.unit.value.trim() || m.unit;
+            showToast('Target tab diperbarui!');
+            saveState();
+        };
+        window.addCustomModuleItem = (modId, text) => {
+            const m = (state.customModules || []).find(x => x.id === modId);
+            if (!m || !text.trim()) return;
+            if (!Array.isArray(m.items)) m.items = [];
+            m.items.push({ id: 'it_' + Date.now(), text: text.trim(), done: false });
+            showToast('Item ditambahkan!');
+            saveState();
+        };
+        window.toggleCustomModuleItem = (modId, itemId) => {
+            const m = (state.customModules || []).find(x => x.id === modId);
+            if (!m || !Array.isArray(m.items)) return;
+            const it = m.items.find(x => x.id === itemId);
+            if (it) it.done = !it.done;
+            saveState();
+        };
+        window.deleteCustomModuleItem = (modId, itemId) => {
+            const m = (state.customModules || []).find(x => x.id === modId);
+            if (!m || !Array.isArray(m.items)) return;
+            m.items = m.items.filter(x => x.id !== itemId);
+            saveState();
+        };
+        window.addCustomModuleNote = (modId, text) => {
+            const m = (state.customModules || []).find(x => x.id === modId);
+            if (!m || !text.trim()) return;
+            if (!Array.isArray(m.notes)) m.notes = [];
+            m.notes.push({ id: 'nt_' + Date.now(), date: activeDate, text: text.trim() });
+            showToast('Catatan disimpan!');
+            saveState();
+        };
+        window.deleteCustomModuleNote = (modId, noteId) => {
+            const m = (state.customModules || []).find(x => x.id === modId);
+            if (!m || !Array.isArray(m.notes)) return;
+            m.notes = m.notes.filter(x => x.id !== noteId);
+            saveState();
+        };
+        window.stepCustomModule = (id, delta) => {
+            const m = (state.customModules || []).find(x => x.id === id);
+            if (!m) return;
+            m.current = Math.max(0, Math.min(m.target, Number(m.current || 0) + delta));
+            saveState();
+        };
+        window.setCustomModuleProgress = (id, val) => {
+            const m = (state.customModules || []).find(x => x.id === id);
+            if (!m) return;
+            m.current = Math.max(0, Number(val) || 0);
+            showToast('Progres diperbarui!');
+            saveState();
+        };
+        window.deleteCustomModule = id => {
+            state.customModules = (state.customModules || []).filter(x => x.id !== id);
+            if (activeTabId === id) switchTab('dashboard');
+            showToast('Tab modul dihapus');
             saveState();
         };
         window.deleteHabit = id => { state.habits = state.habits.filter(h => h.id !== id); saveState(); };
@@ -762,10 +959,7 @@
         // Tab Navigation
         document.querySelectorAll('.nav-tab').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('tab-active'));
-                btn.classList.add('tab-active');
-                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-                document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+                switchTab(btn.dataset.tab);
             });
         });
 
@@ -941,9 +1135,10 @@
             const preset = categoryPresets[cat] || categoryPresets.other;
             const title = document.getElementById('quickModTitle').value.trim();
             if (!title) { showToast('Isi nama modul/target dulu'); return; }
-            if (!Array.isArray(state.customTrackers)) state.customTrackers = [];
-            state.customTrackers.push({
-                id: 'ct_' + Date.now(),
+            if (!Array.isArray(state.customModules)) state.customModules = [];
+            const newId = 'mod_' + Date.now();
+            state.customModules.push({
+                id: newId,
                 title,
                 target: Math.max(1, Number(document.getElementById('quickModTarget').value) || preset.target),
                 unit: document.getElementById('quickModUnit').value.trim() || preset.unit,
@@ -951,7 +1146,10 @@
                 color: preset.color
             });
             document.getElementById('quickModTitle').value = '';
-            showToast('Modul kustom ditambahkan!');
+            modulesModal.classList.add('hidden');
+            modulesModal.classList.remove('flex');
+            switchTab(newId);
+            showToast('Tab baru ditambahkan di navigasi atas!');
             saveState();
         });
 
